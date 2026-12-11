@@ -395,8 +395,6 @@ SHOW TABLES;
 
 ## 👤 Author
 
-<div align="center">
-
 **Pansuriya Princy**
 
 
