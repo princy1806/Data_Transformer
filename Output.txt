@@ -1,0 +1,437 @@
+mysql> CREATE DATABASE Data_transformer;
+Query OK, 1 row affected (0.552 sec)
+
+mysql>
+mysql> USE Data_transformer;
+Database changed
+mysql>
+mysql> CREATE TABLE Customers(
+    ->     CustomerID INT PRIMARY KEY AUTO_INCREMENT,
+    ->     FirstName VARCHAR (20) NOT NULL,
+    ->     LastName VARCHAR (20) NOT NULL,
+    ->     Email VARCHAR(100) UNIQUE NOT NULL,
+    ->     RegistrationDate DATE NOT NULL
+    -> );
+Query OK, 0 rows affected (0.861 sec)
+
+mysql> INSERT INTO Customers
+    -> (FirstName, LastName, Email, RegistrationDate)
+    -> VALUES
+    -> ('John', 'Doe', 'john.doe@email.com', '2022-03-15'),
+    -> ('Jane', 'Smith', 'jane.smith@email.com', '2021-11-02'),
+    -> ('Rahul', 'Sharma', 'rahul.sharma@email.com', '2023-01-10'),
+    -> ('Priya', 'Patel', 'priya.patel@email.com', '2024-05-20'),
+    -> ('Amit', 'Verma', 'amit.verma@email.com', '2022-08-12'),
+    -> ('Neha', 'Shah', 'neha.shah@email.com', '2023-06-25');
+Query OK, 6 rows affected (0.387 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> SELECT * FROM Customers;
++------------+-----------+----------+------------------------+------------------+
+| CustomerID | FirstName | LastName | Email                  | RegistrationDate |
++------------+-----------+----------+------------------------+------------------+
+|          1 | John      | Doe      | john.doe@email.com     | 2022-03-15       |
+|          2 | Jane      | Smith    | jane.smith@email.com   | 2021-11-02       |
+|          3 | Rahul     | Sharma   | rahul.sharma@email.com | 2023-01-10       |
+|          4 | Priya     | Patel    | priya.patel@email.com  | 2024-05-20       |
+|          5 | Amit      | Verma    | amit.verma@email.com   | 2022-08-12       |
+|          6 | Neha      | Shah     | neha.shah@email.com    | 2023-06-25       |
++------------+-----------+----------+------------------------+------------------+
+6 rows in set (0.007 sec)
+
+mysql> CREATE TABLE Orders(
+    ->     OrderID INT PRIMARY KEY AUTO_INCREMENT,
+    ->     CustomerID INT,
+    ->     OrderDate DATE NOT NULL,
+    ->     TotalAmount DECIMAL(10,2) NOT NULL CHECK (TotalAmount >= 0),
+    ->     FOREIGN KEY (CustomerID) REFERENCES Customers (CustomerID)
+    -> );
+Query OK, 0 rows affected (0.568 sec)
+
+mysql> INSERT INTO Orders
+    -> (OrderID, CustomerID, OrderDate, TotalAmount)
+    -> VALUES
+    -> (101, 1, '2023-07-01', 150.50),
+    -> (102, 2, '2023-07-03', 200.75),
+    -> (103, 3, '2023-09-15', 2500.00),
+    -> (104, 4, '2024-01-05', 750.00),
+    -> (105, 5, '2024-03-12', 1200.00),
+    -> (106, 6, '2024-06-20', 950.50);
+Query OK, 6 rows affected (0.557 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> SELECT * FROM Orders;
++---------+------------+------------+-------------+
+| OrderID | CustomerID | OrderDate  | TotalAmount |
++---------+------------+------------+-------------+
+|     101 |          1 | 2023-07-01 |      150.50 |
+|     102 |          2 | 2023-07-03 |      200.75 |
+|     103 |          3 | 2023-09-15 |     2500.00 |
+|     104 |          4 | 2024-01-05 |      750.00 |
+|     105 |          5 | 2024-03-12 |     1200.00 |
+|     106 |          6 | 2024-06-20 |      950.50 |
++---------+------------+------------+-------------+
+6 rows in set (0.006 sec)
+
+mysql> CREATE TABLE Employees(
+    ->     EmployeeID INT PRIMARY KEY AUTO_INCREMENT,
+    ->     FirstName VARCHAR(20) NOT NULL,
+    ->     LastName VARCHAR(20) NOT NULL,
+    ->     Department VARCHAR(20),
+    ->     HireDate DATE NOT NULL,
+    ->     Salary DECIMAL(10,2)
+    -> );
+Query OK, 0 rows affected (0.818 sec)
+
+mysql> INSERT INTO Employees
+    -> (FirstName, LastName, Department, HireDate, Salary)
+    -> VALUES
+    -> ('Mark', 'Johnson', 'Sales', '2020-01-15', 50000.00),
+    -> ('Susan', 'Lee', 'HR', '2021-03-20', 55000.00),
+    -> ('Amit', 'Shah', 'IT', '2019-06-10', 75000.00),
+    -> ('Neha', 'Patel', 'Finance', '2022-08-25', 40000.00),
+    -> ('Rahul', 'Mehta', 'Marketing', '2021-05-12', 60000.00),
+    -> ('Priya', 'Desai', 'Operations', '2023-02-18', 45000.00);
+Query OK, 6 rows affected (0.528 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> SELECT * FROM Employees;
++------------+-----------+----------+------------+------------+----------+
+| EmployeeID | FirstName | LastName | Department | HireDate   | Salary   |
++------------+-----------+----------+------------+------------+----------+
+|          1 | Mark      | Johnson  | Sales      | 2020-01-15 | 50000.00 |
+|          2 | Susan     | Lee      | HR         | 2021-03-20 | 55000.00 |
+|          3 | Amit      | Shah     | IT         | 2019-06-10 | 75000.00 |
+|          4 | Neha      | Patel    | Finance    | 2022-08-25 | 40000.00 |
+|          5 | Rahul     | Mehta    | Marketing  | 2021-05-12 | 60000.00 |
+|          6 | Priya     | Desai    | Operations | 2023-02-18 | 45000.00 |
++------------+-----------+----------+------------+------------+----------+
+6 rows in set (0.006 sec)
+
+mysql> SELECT
+    ->     c.CustomerID,
+    ->     c.FirstName,
+    ->     c.LastName,
+    ->     c.Email,
+    ->     c.RegistrationDate,
+    ->     o.OrderID,
+    ->     o.OrderDate,
+    ->     o.TotalAmount
+    -> FROM Customers c
+    -> INNER JOIN Orders o
+    -> ON c.CustomerID = o.CustomerID;
++------------+-----------+----------+------------------------+------------------+---------+------------+-------------+
+| CustomerID | FirstName | LastName | Email                  | RegistrationDate | OrderID | OrderDate  | TotalAmount |
++------------+-----------+----------+------------------------+------------------+---------+------------+-------------+
+|          1 | John      | Doe      | john.doe@email.com     | 2022-03-15       |     101 | 2023-07-01 |      150.50 |
+|          2 | Jane      | Smith    | jane.smith@email.com   | 2021-11-02       |     102 | 2023-07-03 |      200.75 |
+|          3 | Rahul     | Sharma   | rahul.sharma@email.com | 2023-01-10       |     103 | 2023-09-15 |     2500.00 |
+|          4 | Priya     | Patel    | priya.patel@email.com  | 2024-05-20       |     104 | 2024-01-05 |      750.00 |
+|          5 | Amit      | Verma    | amit.verma@email.com   | 2022-08-12       |     105 | 2024-03-12 |     1200.00 |
+|          6 | Neha      | Shah     | neha.shah@email.com    | 2023-06-25       |     106 | 2024-06-20 |      950.50 |
++------------+-----------+----------+------------------------+------------------+---------+------------+-------------+
+6 rows in set (0.008 sec)
+
+mysql> SELECT
+    ->     c.CustomerID,
+    ->     c.FirstName,
+    ->     c.LastName,
+    ->     o.OrderID,
+    ->     o.TotalAmount
+    -> FROM Customers c
+    -> LEFT JOIN Orders o
+    -> ON c.CustomerID = o.CustomerID;
++------------+-----------+----------+---------+-------------+
+| CustomerID | FirstName | LastName | OrderID | TotalAmount |
++------------+-----------+----------+---------+-------------+
+|          1 | John      | Doe      |     101 |      150.50 |
+|          2 | Jane      | Smith    |     102 |      200.75 |
+|          3 | Rahul     | Sharma   |     103 |     2500.00 |
+|          4 | Priya     | Patel    |     104 |      750.00 |
+|          5 | Amit      | Verma    |     105 |     1200.00 |
+|          6 | Neha      | Shah     |     106 |      950.50 |
++------------+-----------+----------+---------+-------------+
+6 rows in set (0.007 sec)
+
+mysql> SELECT
+    ->     c.CustomerID,
+    ->     c.FirstName,
+    ->     c.LastName,
+    ->     o.OrderID,
+    ->     o.OrderDate,
+    ->     o.TotalAmount
+    -> FROM Customers c
+    -> RIGHT JOIN Orders o
+    -> ON c.CustomerID = o.CustomerID;
++------------+-----------+----------+---------+------------+-------------+
+| CustomerID | FirstName | LastName | OrderID | OrderDate  | TotalAmount |
++------------+-----------+----------+---------+------------+-------------+
+|          1 | John      | Doe      |     101 | 2023-07-01 |      150.50 |
+|          2 | Jane      | Smith    |     102 | 2023-07-03 |      200.75 |
+|          3 | Rahul     | Sharma   |     103 | 2023-09-15 |     2500.00 |
+|          4 | Priya     | Patel    |     104 | 2024-01-05 |      750.00 |
+|          5 | Amit      | Verma    |     105 | 2024-03-12 |     1200.00 |
+|          6 | Neha      | Shah     |     106 | 2024-06-20 |      950.50 |
++------------+-----------+----------+---------+------------+-------------+
+6 rows in set (0.008 sec)
+
+mysql> SELECT
+    ->     c.CustomerID,
+    ->     c.FirstName,
+    ->     c.LastName,
+    ->     o.OrderID,
+    ->     o.OrderDate,
+    ->     o.TotalAmount
+    -> FROM Customers c
+    -> LEFT JOIN Orders o
+    -> ON c.CustomerID = o.CustomerID
+    ->
+    -> UNION
+    ->
+    -> SELECT
+    ->     c.CustomerID,
+    ->     c.FirstName,
+    ->     c.LastName,
+    ->     o.OrderID,
+    ->     o.OrderDate,
+    ->     o.TotalAmount
+    -> FROM Customers c
+    -> RIGHT JOIN Orders o
+    -> ON c.CustomerID = o.CustomerID;
++------------+-----------+----------+---------+------------+-------------+
+| CustomerID | FirstName | LastName | OrderID | OrderDate  | TotalAmount |
++------------+-----------+----------+---------+------------+-------------+
+|          1 | John      | Doe      |     101 | 2023-07-01 |      150.50 |
+|          2 | Jane      | Smith    |     102 | 2023-07-03 |      200.75 |
+|          3 | Rahul     | Sharma   |     103 | 2023-09-15 |     2500.00 |
+|          4 | Priya     | Patel    |     104 | 2024-01-05 |      750.00 |
+|          5 | Amit      | Verma    |     105 | 2024-03-12 |     1200.00 |
+|          6 | Neha      | Shah     |     106 | 2024-06-20 |      950.50 |
++------------+-----------+----------+---------+------------+-------------+
+6 rows in set (0.555 sec)
+
+mysql> SELECT
+    ->     c.CustomerID,
+    ->     c.FirstName,
+    ->     c.LastName,
+    ->     o.TotalAmount
+    -> FROM Customers c
+    -> INNER JOIN Orders o
+    -> ON c.CustomerID = o.CustomerID
+    -> WHERE o.TotalAmount > (
+    ->     SELECT AVG(TotalAmount)
+    ->     FROM Orders
+    -> );
++------------+-----------+----------+-------------+
+| CustomerID | FirstName | LastName | TotalAmount |
++------------+-----------+----------+-------------+
+|          3 | Rahul     | Sharma   |     2500.00 |
+|          5 | Amit      | Verma    |     1200.00 |
++------------+-----------+----------+-------------+
+2 rows in set (0.007 sec)
+
+mysql> SELECT
+    ->     EmployeeID,
+    ->     FirstName,
+    ->     LastName,
+    ->     Salary
+    -> FROM Employees WHERE Salary > (SELECT AVG(Salary)
+    ->     FROM Employees
+    -> );
++------------+-----------+----------+----------+
+| EmployeeID | FirstName | LastName | Salary   |
++------------+-----------+----------+----------+
+|          2 | Susan     | Lee      | 55000.00 |
+|          3 | Amit      | Shah     | 75000.00 |
+|          5 | Rahul     | Mehta    | 60000.00 |
++------------+-----------+----------+----------+
+3 rows in set (0.020 sec)
+
+mysql> SELECT OrderID, OrderDate, YEAR(OrderDate) AS OrderYear, MONTH(OrderDate) AS OrderMonth
+    -> FROM Orders;
++---------+------------+-----------+------------+
+| OrderID | OrderDate  | OrderYear | OrderMonth |
++---------+------------+-----------+------------+
+|     101 | 2023-07-01 |      2023 |          7 |
+|     102 | 2023-07-03 |      2023 |          7 |
+|     103 | 2023-09-15 |      2023 |          9 |
+|     104 | 2024-01-05 |      2024 |          1 |
+|     105 | 2024-03-12 |      2024 |          3 |
+|     106 | 2024-06-20 |      2024 |          6 |
++---------+------------+-----------+------------+
+6 rows in set (0.555 sec)
+
+mysql> SELECT OrderID, OrderDate, CURDATE() AS CurrentDate, DATEDIFF(CURDATE(), OrderDate) AS DaysDifference
+    -> FROM Orders;
++---------+------------+-------------+----------------+
+| OrderID | OrderDate  | CurrentDate | DaysDifference |
++---------+------------+-------------+----------------+
+|     101 | 2023-07-01 | 2026-12-11  |           1259 |
+|     102 | 2023-07-03 | 2026-12-11  |           1257 |
+|     103 | 2023-09-15 | 2026-12-11  |           1183 |
+|     104 | 2024-01-05 | 2026-12-11  |           1071 |
+|     105 | 2024-03-12 | 2026-12-11  |           1004 |
+|     106 | 2024-06-20 | 2026-12-11  |            904 |
++---------+------------+-------------+----------------+
+6 rows in set (0.459 sec)
+
+mysql> SELECT OrderID, DATE_FORMAT(OrderDate, '%d-%m-%Y') AS FormattedDate
+    -> FROM Orders;
++---------+---------------+
+| OrderID | FormattedDate |
++---------+---------------+
+|     101 | 01-07-2023    |
+|     102 | 03-07-2023    |
+|     103 | 15-09-2023    |
+|     104 | 05-01-2024    |
+|     105 | 12-03-2024    |
+|     106 | 20-06-2024    |
++---------+---------------+
+6 rows in set (0.515 sec)
+
+mysql> SELECT
+    ->     CONCAT(FirstName, ' ', LastName) AS FullName
+    -> FROM Customers;
++--------------+
+| FullName     |
++--------------+
+| John Doe     |
+| Jane Smith   |
+| Rahul Sharma |
+| Priya Patel  |
+| Amit Verma   |
+| Neha Shah    |
++--------------+
+6 rows in set (0.008 sec)
+
+mysql> SELECT
+    ->     REPLACE(FirstName, 'John', 'Jonathan') AS UpdatedName
+    -> FROM Customers;
++-------------+
+| UpdatedName |
++-------------+
+| Jonathan    |
+| Jane        |
+| Rahul       |
+| Priya       |
+| Amit        |
+| Neha        |
++-------------+
+6 rows in set (0.006 sec)
+
+mysql> SELECT
+    ->     UPPER(FirstName) AS UpperName,
+    ->     LOWER(LastName) AS LowerName
+    -> FROM Customers;
++-----------+-----------+
+| UpperName | LowerName |
++-----------+-----------+
+| JOHN      | doe       |
+| JANE      | smith     |
+| RAHUL     | sharma    |
+| PRIYA     | patel     |
+| AMIT      | verma     |
+| NEHA      | shah      |
++-----------+-----------+
+6 rows in set (0.386 sec)
+
+mysql> SELECT
+    ->     TRIM(Email) AS CleanEmail
+    -> FROM Customers;
++------------------------+
+| CleanEmail             |
++------------------------+
+| amit.verma@email.com   |
+| jane.smith@email.com   |
+| john.doe@email.com     |
+| neha.shah@email.com    |
+| priya.patel@email.com  |
+| rahul.sharma@email.com |
++------------------------+
+6 rows in set (0.032 sec)
+
+mysql> SELECT
+    ->     OrderID,
+    ->     OrderDate,
+    ->     TotalAmount,
+    ->     SUM(TotalAmount) OVER(
+    ->     ORDER BY OrderDate
+    ->     ROWS BETWEEN UNBOUNDED PRECEDING
+    ->     AND CURRENT ROW) AS RunningTotal
+    -> FROM Orders;
++---------+------------+-------------+--------------+
+| OrderID | OrderDate  | TotalAmount | RunningTotal |
++---------+------------+-------------+--------------+
+|     101 | 2023-07-01 |      150.50 |       150.50 |
+|     102 | 2023-07-03 |      200.75 |       351.25 |
+|     103 | 2023-09-15 |     2500.00 |      2851.25 |
+|     104 | 2024-01-05 |      750.00 |      3601.25 |
+|     105 | 2024-03-12 |     1200.00 |      4801.25 |
+|     106 | 2024-06-20 |      950.50 |      5751.75 |
++---------+------------+-------------+--------------+
+6 rows in set (0.282 sec)
+
+mysql> SELECT
+    ->     OrderID,
+    ->     TotalAmount,
+    ->     RANK() OVER(
+    ->     ORDER BY TotalAmount DESC) AS OrderRank
+    -> FROM Orders;
++---------+-------------+-----------+
+| OrderID | TotalAmount | OrderRank |
++---------+-------------+-----------+
+|     103 |     2500.00 |         1 |
+|     105 |     1200.00 |         2 |
+|     106 |      950.50 |         3 |
+|     104 |      750.00 |         4 |
+|     102 |      200.75 |         5 |
+|     101 |      150.50 |         6 |
++---------+-------------+-----------+
+6 rows in set (0.484 sec)
+
+mysql> SELECT OrderID,  TotalAmount,
+    ->     CASE
+    ->         WHEN TotalAmount > 1000 THEN '10% Discount'
+    ->         WHEN TotalAmount > 500 THEN '5% Discount'
+    ->         ELSE 'No Discount'
+    ->     END AS Discount
+    -> FROM Orders;
++---------+-------------+--------------+
+| OrderID | TotalAmount | Discount     |
++---------+-------------+--------------+
+|     101 |      150.50 | No Discount  |
+|     102 |      200.75 | No Discount  |
+|     103 |     2500.00 | 10% Discount |
+|     104 |      750.00 | 5% Discount  |
+|     105 |     1200.00 | 10% Discount |
+|     106 |      950.50 | 5% Discount  |
++---------+-------------+--------------+
+6 rows in set (0.008 sec)
+
+mysql> SELECT
+    ->     EmployeeID,
+    ->     FirstName,
+    ->     LastName,
+    ->     Salary,
+    ->     CASE
+    ->        WHEN Salary >= 60000 THEN 'High'
+    ->        WHEN Salary >= 45000 THEN 'Medium'
+    ->         ELSE 'Low'
+    ->     END AS SalaryCategory
+    -> FROM Employees;
++------------+-----------+----------+----------+----------------+
+| EmployeeID | FirstName | LastName | Salary   | SalaryCategory |
++------------+-----------+----------+----------+----------------+
+|          1 | Mark      | Johnson  | 50000.00 | Medium         |
+|          2 | Susan     | Lee      | 55000.00 | Medium         |
+|          3 | Amit      | Shah     | 75000.00 | High           |
+|          4 | Neha      | Patel    | 40000.00 | Low            |
+|          5 | Rahul     | Mehta    | 60000.00 | High           |
+|          6 | Priya     | Desai    | 45000.00 | Medium         |
++------------+-----------+----------+----------+----------------+
+6 rows in set (0.007 sec)
+
+mysql>
